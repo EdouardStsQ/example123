@@ -1,30 +1,30 @@
-Hola,
+Read-only task, no SQL, no PR. Repo: automation/.
 
-He revisado Asia en IGBOAS (GBO Tier 2). Resumen:
+Goal: the list of BOX ACC jobs (not FE) I must run for IRS on NY SCH, in execution order, for one date in
+PRE-PARALELO (IGBOUSIB).
 
-- Sucursales: Hong Kong, Shanghai y Shenzhen, cada una en su propio grupo.
-- Productos que ya están en BOX (como NY): Depósitos, OTC Option, Swap y CCS en las tres; FRA solo en Hong Kong
-  (2 portfolio properties). FX y Renta Fija quedan fuera.
-- Tamaño (portfolio properties de esos productos): Shanghai 129, Shenzhen 124, Hong Kong 182 (NY: 91).
-- Actividad reciente: solo Shanghai (jun-ago 2026). Shenzhen y Hong Kong apenas tienen; para el test paralelo
-  habría que lanzar GBO en fechas recientes.
+Source, in this order:
+1. The latest NY_SCH ACC jobs run under runs/NY_SCH/tier2-pre/acc-jobs/ that is NOT the test run
+   all_20261021_1 (TEST - not deliverable). Use its out/<FOLDER>.json, out/shell.conf.proposal,
+   out/db.conf.proposal, out/mapping.csv and out/report.md. Say which run you used.
+2. If its folder JSON was merged into cib-boxacc-t2usnyac, use the merged version and say if it differs.
 
-Reutilización de los agentes de NY: ~75% tal cual, ~15% adaptación única, ~10% datos de cada sucursal.
-- Adaptación única: leer GBO de Tier 2 (IGBOAS) y configurar BOX en Tier 1, con SLB como referencia.
-- Datos por sucursal: libros, nombres y decisiones.
-- Lo nuevo: FRA (solo Hong Kong).
+Method (skill skills/find-box-jobs, rules in its SKILL.md):
+- Keep the IRS jobs only (IRS GMBX family, as mapping.csv states it), every NY book, plus the branch-level
+  IRS steps (ruler update, MIC 00D13). Include Initial Accounting for IRS only if it is in the ACC folder,
+  and flag it as db.conf (FE agent's).
+- Order = Control-M events only: a job comes after every job whose -OK event it waits for (level 1 runs
+  first). Never by name or step number. List any wait on a job outside this list (e.g. the FE jobs) as a
+  prerequisite.
+- If the deployed shell.conf in runs/_reference/tier2-pre/ does not have these lines yet, say so and work
+  from the run's out/ files.
 
-Estimación: 33-50 días.
-- Adaptación: 10-15.
-- Shanghai (piloto): 10-15.
-- Shenzhen (casi copia de Shanghai): 5-8.
-- Hong Kong: 8-12.
+Answer as one table, nothing else before it:
+| level | job | book | step (D02 / D03 / D07 / D09 / D12 / D13) | what it does | runs from (shell.conf mbjbox.sh / db.conf) | MBJ row: group, label | waits for |
 
-Dependencias que pueden mover las fechas:
-1. Que los datos estáticos de GBO de Asia (sucursal, grupo, carpetas, cuentas) existan en Tier 1. El grupo de
-   Shenzhen se creó en local en IGBOAS.
-2. Los feeds RAW / Data Lake de Asia en Tier 1.
-3. Fechas recientes de GBO en IGBOAS para el test paralelo.
-
-Saludos,
-Edouard
+Then, short:
+- Prerequisites (FE jobs / events from outside the list) and the date parameter (ODATE).
+- How I can launch each job manually today in IGBOUSIB while the MBJ PaaS (mbjbox.sh) is not deployed:
+  per job, the option you can prove from the repo (SIGOM Job Manager, the db.conf core call with its group
+  PK, other) with file:line. If you cannot prove it, write OPEN - never guess.
+- Anything the files don't show (books with no MBJ row, jobs not found in the folder JSON).

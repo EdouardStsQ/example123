@@ -1,30 +1,14 @@
-Read-only task, no SQL, no PR. Repo: automation/.
+-- 1. The engine lines in the error stack (what it executes there)
+SELECT line, text FROM user_source
+WHERE  name = 'PKG_BATCHPROCESS_MBJ' AND type = 'PACKAGE BODY'
+AND   (line BETWEEN 1460 AND 1475 OR line BETWEEN 1585 AND 1600 OR line BETWEEN 1630 AND 1650)
+ORDER  BY line;
 
-Goal: the list of BOX ACC jobs (not FE) I must run for IRS on NY SCH, in execution order, for one date in
-PRE-PARALELO (IGBOUSIB).
-
-Source, in this order:
-1. The latest NY_SCH ACC jobs run under runs/NY_SCH/tier2-pre/acc-jobs/ that is NOT the test run
-   all_20261021_1 (TEST - not deliverable). Use its out/<FOLDER>.json, out/shell.conf.proposal,
-   out/db.conf.proposal, out/mapping.csv and out/report.md. Say which run you used.
-2. If its folder JSON was merged into cib-boxacc-t2usnyac, use the merged version and say if it differs.
-
-Method (skill skills/find-box-jobs, rules in its SKILL.md):
-- Keep the IRS jobs only (IRS GMBX family, as mapping.csv states it), every NY book, plus the branch-level
-  IRS steps (ruler update, MIC 00D13). Include Initial Accounting for IRS only if it is in the ACC folder,
-  and flag it as db.conf (FE agent's).
-- Order = Control-M events only: a job comes after every job whose -OK event it waits for (level 1 runs
-  first). Never by name or step number. List any wait on a job outside this list (e.g. the FE jobs) as a
-  prerequisite.
-- If the deployed shell.conf in runs/_reference/tier2-pre/ does not have these lines yet, say so and work
-  from the run's out/ files.
-
-Answer as one table, nothing else before it:
-| level | job | book | step (D02 / D03 / D07 / D09 / D12 / D13) | what it does | runs from (shell.conf mbjbox.sh / db.conf) | MBJ row: group, label | waits for |
-
-Then, short:
-- Prerequisites (FE jobs / events from outside the list) and the date parameter (ODATE).
-- How I can launch each job manually today in IGBOUSIB while the MBJ PaaS (mbjbox.sh) is not deployed:
-  per job, the option you can prove from the repo (SIGOM Job Manager, the db.conf core call with its group
-  PK, other) with file:line. If you cannot prove it, write OPEN - never guess.
-- Anything the files don't show (books with no MBJ row, jobs not found in the folder JSON).
+-- 2. The candidates: visible to BOX_ACC? granted directly?
+SELECT o.owner, o.object_name, o.object_type,
+       (SELECT LISTAGG(p.privilege, ',') WITHIN GROUP (ORDER BY p.privilege)
+          FROM user_tab_privs p WHERE p.owner = o.owner AND p.table_name = o.object_name) AS direct_grant
+FROM   all_objects o
+WHERE  o.object_name IN ('T_BOX_IRDATADEAL_S', 'T_BOX_IRFINANCST_S', 'V_BOX_CAMIRFINAN_S',
+                         'T_PGT_CALENDAR_S', 'T_PGT_BRANCH_GROUP_S', 'T_PGT_BRANCH_S')
+ORDER  BY o.object_name, o.owner;

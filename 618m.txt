@@ -1,8 +1,7 @@
-SELECT owner, table_name, privilege
+SELECT REPLACE(table_name, 'CCS', 'IR') AS ir_object_missing
 FROM   user_tab_privs
-WHERE  grantee = 'BOX_ACC'
-ORDER  BY owner, table_name, privilege;
-
-SELECT owner, object_name, object_type FROM all_objects
-WHERE  object_name IN ('V_BOX_CAMIRFINAN_S', 'T_BOX_IRFINANCST_S', 'T_PGT_CALENDAR_S', 'T_PGT_BRANCH_GROUP_S')
-ORDER  BY object_name, owner;
+WHERE  grantee = 'BOX_ACC' AND owner = 'BOX_FE' AND table_name LIKE '%CCS%'
+MINUS
+SELECT table_name
+FROM   user_tab_privs
+WHERE  grantee = 'BOX_ACC' AND owner = 'BOX_FE' AND table_name LIKE '%IR%';

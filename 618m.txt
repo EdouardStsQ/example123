@@ -1,14 +1,8 @@
--- 1. The engine lines in the error stack (what it executes there)
-SELECT line, text FROM user_source
-WHERE  name = 'PKG_BATCHPROCESS_MBJ' AND type = 'PACKAGE BODY'
-AND   (line BETWEEN 1460 AND 1475 OR line BETWEEN 1585 AND 1600 OR line BETWEEN 1630 AND 1650)
-ORDER  BY line;
+SELECT owner, table_name, privilege
+FROM   user_tab_privs
+WHERE  grantee = 'BOX_ACC'
+ORDER  BY owner, table_name, privilege;
 
--- 2. The candidates: visible to BOX_ACC? granted directly?
-SELECT o.owner, o.object_name, o.object_type,
-       (SELECT LISTAGG(p.privilege, ',') WITHIN GROUP (ORDER BY p.privilege)
-          FROM user_tab_privs p WHERE p.owner = o.owner AND p.table_name = o.object_name) AS direct_grant
-FROM   all_objects o
-WHERE  o.object_name IN ('T_BOX_IRDATADEAL_S', 'T_BOX_IRFINANCST_S', 'V_BOX_CAMIRFINAN_S',
-                         'T_PGT_CALENDAR_S', 'T_PGT_BRANCH_GROUP_S', 'T_PGT_BRANCH_S')
-ORDER  BY o.object_name, o.owner;
+SELECT owner, object_name, object_type FROM all_objects
+WHERE  object_name IN ('V_BOX_CAMIRFINAN_S', 'T_BOX_IRFINANCST_S', 'T_PGT_CALENDAR_S', 'T_PGT_BRANCH_GROUP_S')
+ORDER  BY object_name, owner;

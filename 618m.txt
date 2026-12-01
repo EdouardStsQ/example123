@@ -1,7 +1,3 @@
-SELECT REPLACE(table_name, 'CCS', 'IR') AS ir_object_missing
-FROM   user_tab_privs
-WHERE  grantee = 'BOX_ACC' AND owner = 'BOX_FE' AND table_name LIKE '%CCS%'
-MINUS
-SELECT table_name
-FROM   user_tab_privs
-WHERE  grantee = 'BOX_ACC' AND owner = 'BOX_FE' AND table_name LIKE '%IR%';
+SELECT owner, object_name, object_type FROM all_objects
+WHERE  object_name IN ('T_BOX_IRFINANCST_S', 'V_BOX_IR_CROSSED_NDC', 'V_BOX_CAMIRFINAN_S')
+ORDER  BY object_name, owner;

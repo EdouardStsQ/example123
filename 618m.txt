@@ -1,3 +1,13 @@
-SELECT owner, object_name, object_type FROM all_objects
-WHERE  object_name IN ('T_BOX_IRFINANCST_S', 'V_BOX_IR_CROSSED_NDC', 'V_BOX_CAMIRFINAN_S')
-ORDER  BY object_name, owner;
+Read-only, no PR. Repos: automation/, cib-boxfin-t1mdalmfields, cib-boxfin-t1mdslbfe, cib-boxfin-mdfinancialcheck,
+cib-boxacc-t1mdacccheck, cib-boxfin-t2usalmfields, cib-boxfin-t2usnyfe; Tier 1 confs in runs/_reference/tier1-prod/.
+
+1. cib-boxfin-t1mdalmfields/projects/cib-boxfin-t1mdalmfields.json: count the jobs by name pattern and token (ES, LB,
+   other); list the jobs that are not per-book D10 (e.g. GMBOXES00D07) with their waits, emits and description.
+2. Are SLB's D10 jobs (GMBX0LB<bk>D10 / GMBOXLB<bk>D10) in this file, in cib-boxfin-t1mdslbfe, or ended? file:line.
+3. db.conf (runs/_reference/tier1-prod/) lines of 3 D10 jobs (one new-named Madrid, one old-named, one SLB if any):
+   group (3015.65?), arguments (label?), file:line.
+4. Who waits for GMBOXES00D07-OK and for any GMBX0ES<bk>D10-OK, in every repo above (file:line). None -> say so.
+5. cib-boxfin-t2usalmfields: what is there today (files, folder name, anything in projects/)?
+6. NY's FE run out/ (the run the merged FE PR came from): the list of NY books with FE jobs and, per book, the D06
+   job of each product.
+Answer as tables, file:line for each fact, OPEN where not provable.

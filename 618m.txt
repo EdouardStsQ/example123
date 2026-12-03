@@ -1,11 +1,5 @@
-Hola, para NY SCH (Tier 2) nos faltan los jobs de ALM (grupo 3015.65 "Update ALM values BOX", ya en IGBOUSIB).
-Propuesta, copiando SLB (carpeta ALM de Tier 1, libro plantilla 15):
-- 18 jobs GMBX0NY<libro>D10 (uno por libro con jobs FE), cada uno espera los D06 de los productos de NY de su libro.
-- db.conf: PGT_PRG.Pkg_BatchProcess.p_ExecuteGroup(3015.65, 20007.4, ..., f_getPKByLabel('XNY<libro>')).
-- Carpeta JACD-T2USALMFIELDS-BOXFE-100068124 en cib-boxfin-t2usalmfields (servidor, host y calendario como la de FE).
-Dudas:
-1. ¿Nombre de carpeta correcto?
-2. Argumento de instrumento en db.conf: SLB usa CST_PK_DEP, los D10 nuevos de Madrid CST_PK_VACIO. ¿Cuál para NY?
-3. Job flag GMBX0NY00D07 (dummy, como GMBOXLB00D07): en Tier 1 lo espera "BOX Log Report Batch" (GMBX0LCSAD02, mdfinancialcheck). En NY no hay equivalente: ¿lo creamos igualmente o no?
-4. ¿NY necesita también las mallas FINANCIALCHECK / ACCCHECK de Tier 1? Hoy los jobs ACC de NY esperan directamente a los FE.
+Hola Juan, para NY SCH (Tier 2) en BOX: en Tier 1 los jobs de LCSA ("BOX Log Report Batch", GMBX0LCSAD02 en
+mdfinancialcheck) y las mallas FINANCIALCHECK / ACCCHECK sirven para dar paso a FDH y para el reporte BPM que usa
+CSA para seguir el batch. ¿Los queréis también para NY? Si sí: ¿NY envía a FDH desde BOX, y CSA seguirá el batch
+de NY en el reporte BPM?
 Gracias!

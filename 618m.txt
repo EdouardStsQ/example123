@@ -1,9 +1,5 @@
-  "target": {
-    "fe_run": "runs/NY_SCH/tier2-pre/fe-jobs/all_20261021_1",
-    "_fe_run": "its out/JACD-T2USNYFE-BOXFE-100068124.json is byte-identical to the merged cib-boxfin-t2usnyfe file (PR #3) - 18 books [Devin, 2026-12-03]",
-    "flag_job": "GMBX0NY00D07",
-    "_flag_job": "[BOX job expert, 2026-12-03] the NY version of GMBOXLB00D07 is fine",
-    "core_time": "to_char(sysdate,'RRRR-mm-DD HH24'||CHR(58)||'MI'||CHR(58)||'SS')",
-    "_core_time": "the FE run all_20261021_1 predates the dbconf-colon fix (2026-10-22) - the safe form, as used in alm_20261210_1",
-    "books": []
-  },
+Pull the latest main of the automation repo first. Then: python3 scripts/stage_target_pr.py
+runs/NY_SCH/tier2-pre/alm-jobs/alm_20261210_1, show me pr-summary.md, and open the PR on cib-boxfin-t2usalmfields
+(projects/cib-boxfin-t2usalmfields.json) from a new branch. Do not merge. Description: 18 GMBX0NY<bk>D10 + flag
+GMBX0NY00D07, group 3015.65, instrument VACIO, from SLB's part of cib-boxfin-t1mdalmfields (book 15); reviewer: the
+BOX job expert.

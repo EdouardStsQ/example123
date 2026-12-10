@@ -1,0 +1,37 @@
+{
+  "_readme": "NY_SCH tier2-pre - skill box-alm-jobs. Copy into the run (scripts/new_run.py --area alm-jobs) as alm-jobs-inputs.json; answer every <ask>.",
+  "reference": {
+    "alm_json": "<path to cib-boxfin-t1mdalmfields/projects/cib-boxfin-t1mdalmfields.json in this session>",
+    "token": "LB",
+    "display": "SLB",
+    "template_book": "15",
+    "_template_book": "SLB 15: active, new-named (GMBX0LB15D10, ALM:4807-5026), the FE runs' template book too [Devin, 2026-12-03]",
+    "flag_job": "GMBOXLB00D07",
+    "env_folder": "runs/_reference/tier1-prod"
+  },
+  "target": {
+    "fe_run": "runs/NY_SCH/tier2-pre/fe-jobs/all_20261021_1",
+    "_fe_run": "its out/JACD-T2USNYFE-BOXFE-100068124.json is byte-identical to the merged cib-boxfin-t2usnyfe file (PR #3) - 18 books [Devin, 2026-12-03]",
+    "flag_job": "GMBX0NY00D07",
+    "_flag_job": "[BOX job expert, 2026-12-03] the NY version of GMBOXLB00D07 is fine",
+    "books": []
+  },
+  "controlm": {
+    "folder_name": "JACD-T2USALMFIELDS-BOXFE-100068124",
+    "target_repo": "cib-boxfin-t2usalmfields",
+    "_source": "[BOX job expert, 2026-12-03] folder name confirmed; repo created for NY (template only, 2026-10-27)",
+    "CreatedBy": "<ask every run - the user ID of the person running the skill [BOX team, 2026-10-26]>"
+  },
+  "dbconf": {
+    "instrument": "VACIO",
+    "_source": "[BOX job expert, 2026-12-03] generic event for every instrument of a book - empty in db.conf"
+  },
+  "waits": "all_products",
+  "alerts": {
+    "keep": "all",
+    "_keep": "[BOX lead, 2026-12-09] assume NY wants every Tier 1 alert",
+    "recipients": {
+      "_comment": "<ask - after the first run: each reference recipient of out/alerts.csv -> NY's distribution list (not Madrid / SLB teams) [BOX lead, 2026-12-09]>"
+    }
+  }
+}

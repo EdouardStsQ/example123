@@ -1,0 +1,30 @@
+{
+  "_readme": "NY_SCH tier2-pre - skill box-check-jobs, ACC check. Copy into the run (--name acccheck) as check-jobs-inputs.json; answer every <ask>.",
+  "mesh": "acccheck",
+  "reference": {
+    "token": "LB",
+    "display": "SLB",
+    "folder_json": "<path to cib-boxacc-t1mdacccheck/projects/cib-boxacc-t1mdacccheck.json in this session>"
+  },
+  "target": {
+    "branch_code": "NY_SCH",
+    "token": "NY",
+    "display": "NY"
+  },
+  "sources": {
+    "fe_run": "runs/NY_SCH/tier2-pre/fe-jobs/all_20261021_1",
+    "acc_run": "runs/NY_SCH/tier2-pre/acc-jobs/mbj_20261120_1",
+    "alm_run": "runs/NY_SCH/tier2-pre/alm-jobs/alm_20261210_1",
+    "_source": "the runs whose folders are merged / proposed (Devin, 2026-12-03 / 12-10)"
+  },
+  "controlm": {
+    "folder_name": "<ask BOX job expert - proposed JACD-T2USNYACCCHECK-BOXAC-100068125>",
+    "target_repo": "<ask BOX job expert - no NY ACC check repo exists (Devin, 2026-12-10); proposed cib-boxacc-t2usnyacccheck>",
+    "SiteStandard": "SCIB-SSJAC_D_GR_ALMNXTGN_CIB-BOXACC",
+    "_SiteStandard": "the Tier 1 ACC check folder's (Devin, 2026-12-10) - confirm for NY",
+    "CreatedBy": "<ask every run - the user ID of the person running the skill [BOX team, 2026-10-26]>"
+  },
+  "renames": {
+    "GMBOX1LB00D05": "<ask BOX job expert - NY's depos MTM check; proposed GMBX1NY00D05>"
+  }
+}

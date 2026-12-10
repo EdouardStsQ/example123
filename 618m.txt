@@ -1,21 +1,2 @@
-Read-only, no PR. Repos: automation/, cib-boxfin-mdfinancialcheck, cib-boxfin-nyfinancialcheck,
-cib-boxacc-t1mdacccheck, cib-boxfin-t1mdalmfields, cib-boxfin-t2usnyfe, cib-boxacc-t2usnyac; Tier 1 confs in
-runs/_reference/tier1-prod/. Context: the BOX lead's "alerts" for NY are the financial check mesh
-(cib-boxfin-mdfinancialcheck; NY's repo is cib-boxfin-nyfinancialcheck). Before building NY's, I need these facts.
-
-1. cib-boxfin-mdfinancialcheck/projects/*.json: folder name and header; jobs counted by name pattern and token (ES, LB,
-   LCSA, other). One table: job, description, type (script / dummy), waits (summarised by pattern, with counts), emits,
-   its db.conf / shell.conf line (file:line, group and arguments) or none.
-2. Which jobs are SLB's (LB), which Madrid's (ES), which shared (e.g. GMBX0LCSAD02 waits both ALM flags).
-3. Alerts: run python3 scripts/build_alm_jobs.py --scan on that folder file. Show every alert with its job, kind,
-   recipients (distribution lists) and subject. Also any other notification setting you see (If blocks, Priority,
-   Critical, shouts).
-4. Who waits for this folder's events in every repo above (file:line), and its events with prefixes (G010014-,
-   G010012-, others): which external system they go to, if any file says so (FDH, BPM).
-5. Same questions 1-4, short, for cib-boxacc-t1mdacccheck. Does a NY ACC check repo exist (e.g.
-   cib-boxacc-nyacccheck, cib-boxacc-t2usnyacccheck)? Say how you checked.
-6. cib-boxfin-nyfinancialcheck today: files, folder name, anything in projects/.
-7. For NY: which jobs NY would need by Tier 1's pattern (per product: depos, IRS, CCS, OTC, cap - NY's 18 books from
-   the FE run all_20261021_1 and ACC run mbj_20261120_1), and which NY events they would wait for (FE D06 per book,
-   ACC D08 / D09 per book, ALM flag GMBX0NY00D07).
-Answer as tables, file:line for each fact, OPEN where not provable.
+SELECT directory_name, directory_path FROM all_directories WHERE directory_name = 'LOGCRON';
+SELECT PK, CODE, DESCRIPTION FROM PGT_STC.T_PGT_CALENDAR_S WHERE PK = 84.4 OR UPPER(DESCRIPTION) LIKE '%USA%' OR UPPER(CODE) LIKE '%NY%';

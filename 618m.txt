@@ -1,13 +1,21 @@
-Use skill skills/box-alm-jobs (read its SKILL.md first). Repo cib-boxfin-t1mdalmfields attached read-only.
-1. python3 scripts/new_run.py --branch NY_SCH --tier tier2 --env pre --area alm-jobs --name alm
-2. Copy runs/NY_SCH/tier2-pre/alm-jobs/alm-jobs-inputs.NY_SCH.json into the run as alm-jobs-inputs.json. Set
-   reference.alm_json to cib-boxfin-t1mdalmfields/projects/cib-boxfin-t1mdalmfields.json in this session. Ask me
-   controlm.CreatedBy. Check that target.fe_run (runs/NY_SCH/tier2-pre/fe-jobs/all_20261021_1) is the run whose folder
-   is merged in cib-boxfin-t2usnyfe, and that runs/_reference/tier1-prod/db.conf holds the GMBX0LB15D10 line.
-3. python3 scripts/build_alm_jobs.py <run>. Show me out/report.md and out/alerts.csv. If it exits 4, list the OPEN
-   recipients (the Tier 1 addresses they replace) and ask me for NY's distribution lists; then run again.
-4. python3 scripts/build_alm_jobs.py --scan cib-boxfin-t2usnyfe/projects/cib-boxfin-t2usnyfe.json
-   cib-boxacc-t2usnyac/projects/cib-boxacc-t2usnyac.json - show me the result (alerts our FE / ACC folders copied
-   from Tier 1, with their recipients).
-5. Commit the run to automation by a PR as usual. No PR on cib-boxfin-t2usalmfields until I say yes; then
-   scripts/stage_target_pr.py <run> and that PR (never a merge).
+Read-only, no PR. Repos: automation/, cib-boxfin-mdfinancialcheck, cib-boxfin-nyfinancialcheck,
+cib-boxacc-t1mdacccheck, cib-boxfin-t1mdalmfields, cib-boxfin-t2usnyfe, cib-boxacc-t2usnyac; Tier 1 confs in
+runs/_reference/tier1-prod/. Context: the BOX lead's "alerts" for NY are the financial check mesh
+(cib-boxfin-mdfinancialcheck; NY's repo is cib-boxfin-nyfinancialcheck). Before building NY's, I need these facts.
+
+1. cib-boxfin-mdfinancialcheck/projects/*.json: folder name and header; jobs counted by name pattern and token (ES, LB,
+   LCSA, other). One table: job, description, type (script / dummy), waits (summarised by pattern, with counts), emits,
+   its db.conf / shell.conf line (file:line, group and arguments) or none.
+2. Which jobs are SLB's (LB), which Madrid's (ES), which shared (e.g. GMBX0LCSAD02 waits both ALM flags).
+3. Alerts: run python3 scripts/build_alm_jobs.py --scan on that folder file. Show every alert with its job, kind,
+   recipients (distribution lists) and subject. Also any other notification setting you see (If blocks, Priority,
+   Critical, shouts).
+4. Who waits for this folder's events in every repo above (file:line), and its events with prefixes (G010014-,
+   G010012-, others): which external system they go to, if any file says so (FDH, BPM).
+5. Same questions 1-4, short, for cib-boxacc-t1mdacccheck. Does a NY ACC check repo exist (e.g.
+   cib-boxacc-nyacccheck, cib-boxacc-t2usnyacccheck)? Say how you checked.
+6. cib-boxfin-nyfinancialcheck today: files, folder name, anything in projects/.
+7. For NY: which jobs NY would need by Tier 1's pattern (per product: depos, IRS, CCS, OTC, cap - NY's 18 books from
+   the FE run all_20261021_1 and ACC run mbj_20261120_1), and which NY events they would wait for (FE D06 per book,
+   ACC D08 / D09 per book, ALM flag GMBX0NY00D07).
+Answer as tables, file:line for each fact, OPEN where not provable.

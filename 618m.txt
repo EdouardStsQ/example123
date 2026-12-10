@@ -1,5 +1,13 @@
-Hola Juan, para NY SCH (Tier 2) en BOX: en Tier 1 los jobs de LCSA ("BOX Log Report Batch", GMBX0LCSAD02 en
-mdfinancialcheck) y las mallas FINANCIALCHECK / ACCCHECK sirven para dar paso a FDH y para el reporte BPM que usa
-CSA para seguir el batch. ¿Los queréis también para NY? Si sí: ¿NY envía a FDH desde BOX, y CSA seguirá el batch
-de NY en el reporte BPM?
-Gracias!
+Use skill skills/box-alm-jobs (read its SKILL.md first). Repo cib-boxfin-t1mdalmfields attached read-only.
+1. python3 scripts/new_run.py --branch NY_SCH --tier tier2 --env pre --area alm-jobs --name alm
+2. Copy runs/NY_SCH/tier2-pre/alm-jobs/alm-jobs-inputs.NY_SCH.json into the run as alm-jobs-inputs.json. Set
+   reference.alm_json to cib-boxfin-t1mdalmfields/projects/cib-boxfin-t1mdalmfields.json in this session. Ask me
+   controlm.CreatedBy. Check that target.fe_run (runs/NY_SCH/tier2-pre/fe-jobs/all_20261021_1) is the run whose folder
+   is merged in cib-boxfin-t2usnyfe, and that runs/_reference/tier1-prod/db.conf holds the GMBX0LB15D10 line.
+3. python3 scripts/build_alm_jobs.py <run>. Show me out/report.md and out/alerts.csv. If it exits 4, list the OPEN
+   recipients (the Tier 1 addresses they replace) and ask me for NY's distribution lists; then run again.
+4. python3 scripts/build_alm_jobs.py --scan cib-boxfin-t2usnyfe/projects/cib-boxfin-t2usnyfe.json
+   cib-boxacc-t2usnyac/projects/cib-boxacc-t2usnyac.json - show me the result (alerts our FE / ACC folders copied
+   from Tier 1, with their recipients).
+5. Commit the run to automation by a PR as usual. No PR on cib-boxfin-t2usalmfields until I say yes; then
+   scripts/stage_target_pr.py <run> and that PR (never a merge).

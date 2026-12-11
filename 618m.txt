@@ -1,14 +1,5 @@
-Results:
-1. Maturity query (IGBOUS): <paste the one row>.
-2. GBO PROD file GBUX261120, SWAP records only (140,630), counted on my PC (positions from your SELECT - confirm
-   them against layout.csv: instrument 62-72, family 73-82, cross currency 114-116, asset/liability 126-128,
-   customer type 129-131):
-   F5 family: (blank)=140630 | F11 cross_currency: C=115664, U=24966 | F15 asset_liability: (blank)=140630 |
-   F16 customer_type: (blank)=140630
-Conclusions: F5, F15, F16 match GBO - no change. F11: GBO NEVER prints blank on a swap, so BOX's 22 blanks are a
-SELECT defect. Check the all-zero USD settlement rows (fe-recon-rules.csv, rule all_zero_row) as I asked: count,
-without deal ids, the deals whose USD (159.4) rows are all-zero; if that explains the 11, exclude all-zero rows
-before deciding F11. Also confirm from gbo-spec/ that U / C are not inverted (GBO is 82% C).
-Fix gbux-box-select.sql and gbux-box-profile.sql, give me the new profile query to rerun, then write
-05-compare/20261207-box-first-result.md (format check, field results, the GBO distribution above, F1 run deviation,
-F22 expected difference, F2 open check against postings) and re-run check_report_run.py.
+Result: C (non-USD only) 13 deals - 11 with a USD all-zero row (15 such rows, 41 rows in total); U (USD only) 17 deals
+(34 rows); no MIXED. Confirmed: the 11 blanks come from BOX's all-zero USD settlement rows.
+1. Fix gbux-box-select.sql and gbux-box-profile.sql: leave the all-zero rows out before deciding Field 11 (as rule all_zero_row). Nothing else changes.
+2. Record it: 02-field-matrix.csv row F11 and 03-gap-report.md (cause, evidence = this check, saved as 01-evidence/Q3-all-zero-usd-rows.csv); and add to docs/reference/fe-recon-rules.csv's all_zero_row note that the same settlement row is in BOX_FE.T_BOX_DATADEAL_S too (GBUX run gbux_20261211_1, 2026-12-11).
+3. Give me the new profile query. Expected after the fix: F11 C=26 and U=34 records, 0 blank; every other field as before.

@@ -1,4 +1,11 @@
-Before I run the SELECT, three changes:
-1. Field 1 / D1: you replaced D1's default (GBO id via BOX_MIG.T_BOX_AUKI_MIG_DEALS_S, ADR 0029) with TRUNC(DEAL_ID) without a decision. Give me one query (IGBOUS): for the 30 IRS deals of 07-Dec-2026 in BOX_FE.T_BOX_DATADEAL_S (FK_BRANCH 20007.4), how many have a crosswalk row (FK_AUKI_ID = DEAL_ID), and how many distinct REGISTRY values. If all 30 have one: build Field 1 as D1's default (cite decisions.csv for the exact form - is "* 100" in it?). If not: keep TRUNC(DEAL_ID) for this run and record it as a run deviation in 03-gap-report.md (why, which deals).
-2. Maturity field: add to 03-gap-report.md and the matrix row that BOX's MATURITYDATE is the last flow's payment date, GBO's the accrual end - expected 1-7 days later on overnight compounded legs (docs/reference/fe-recon-rules.csv, rule date_lag; ADR 0030). An expected difference, not a defect.
-3. Field 2: mark it "from ACC configuration (portfolio property 187.44)" and add an open check: once the ACC jobs have run for 07-Dec-2026, compare Field 2 with the accounts posted in BOX_ACC.T_BOX_ACCT_MOV_S for these deals. Then rerun check_report_run.py and give me the final gbux-box-select.sql. Also tell me which single account should run it in IGBOUS: usrespro42263, BOX_ACC or BOX_FE (or say it needs a grant).
+Skip that query: in tier2-pre (IGBOUS) the crosswalk BOX_MIG.T_BOX_AUKI_MIG_DEALS_S exists but was NOT fed for this
+test [operator, 2026-12-11] - no deal will have a row. So, for point 1 of my last message:
+- Keep TRUNC(DEAL_ID) for Field 1 in this run, recorded as a run deviation in 03-gap-report.md and matrix row F1:
+  D1's default (the GBO id through the crosswalk, ADR 0029) cannot be applied in IGBOUS; the file prints BOX's own
+  trade id; a GBO comparison here needs the crosswalk fed or an id file (--box-ids). D1 itself stays at its default.
+- Add the same fact, one line, to the Environment / Dates rows of
+  agents/box-report-migration-agent/prompts/kickoff-gbux.md.
+Points 2 (maturity: expected payment-date vs accrual-end difference, rule date_lag) and 3 (Field 2 from ACC
+configuration 187.44, open check against BOX_ACC.T_BOX_ACCT_MOV_S once the ACC jobs run for 07-Dec-2026) stand as
+written. Then rerun check_report_run.py, give me the final gbux-box-select.sql, and tell me which single account
+should run it in IGBOUS (usrespro42263, BOX_ACC or BOX_FE, or say it needs a grant).

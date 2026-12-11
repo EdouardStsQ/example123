@@ -1,7 +1,14 @@
-$f = "C:\Users\x700072\OneDrive - Santander Office 365\Documentos\cib-box-auki-nbranch\automation\runs\NY_SCH\branch\reports\gbux\local\GBUX261120"
-$swap = @([System.IO.File]::ReadLines($f) | ForEach-Object { $_.PadRight(164) } | Where-Object { $_.Substring(61,11).Trim() -eq 'SWAP' })
-"SWAP records: $($swap.Count)"
-foreach ($x in @(@('F5 family',72,10), @('F11 cross_currency',113,3), @('F15 asset_liability',125,3), @('F16 customer_type',128,3))) {
-  $g = $swap | ForEach-Object { $v = $_.Substring($x[1],$x[2]).Trim(); if ($v) { $v } else { '(blank)' } } | Group-Object | Sort-Object Count -Descending | Select-Object -First 10
-  "$($x[0]): " + (($g | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ', ')
-}
+Results:
+1. Maturity query (IGBOUS): <paste the one row>.
+2. GBO PROD file GBUX261120, SWAP records only (140,630), counted on my PC (positions from your SELECT - confirm
+   them against layout.csv: instrument 62-72, family 73-82, cross currency 114-116, asset/liability 126-128,
+   customer type 129-131):
+   F5 family: (blank)=140630 | F11 cross_currency: C=115664, U=24966 | F15 asset_liability: (blank)=140630 |
+   F16 customer_type: (blank)=140630
+Conclusions: F5, F15, F16 match GBO - no change. F11: GBO NEVER prints blank on a swap, so BOX's 22 blanks are a
+SELECT defect. Check the all-zero USD settlement rows (fe-recon-rules.csv, rule all_zero_row) as I asked: count,
+without deal ids, the deals whose USD (159.4) rows are all-zero; if that explains the 11, exclude all-zero rows
+before deciding F11. Also confirm from gbo-spec/ that U / C are not inverted (GBO is 82% C).
+Fix gbux-box-select.sql and gbux-box-profile.sql, give me the new profile query to rerun, then write
+05-compare/20261207-box-first-result.md (format check, field results, the GBO distribution above, F1 run deviation,
+F22 expected difference, F2 open check against postings) and re-run check_report_run.py.

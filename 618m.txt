@@ -1,11 +1,7 @@
-Skip that query: in tier2-pre (IGBOUS) the crosswalk BOX_MIG.T_BOX_AUKI_MIG_DEALS_S exists but was NOT fed for this
-test [operator, 2026-12-11] - no deal will have a row. So, for point 1 of my last message:
-- Keep TRUNC(DEAL_ID) for Field 1 in this run, recorded as a run deviation in 03-gap-report.md and matrix row F1:
-  D1's default (the GBO id through the crosswalk, ADR 0029) cannot be applied in IGBOUS; the file prints BOX's own
-  trade id; a GBO comparison here needs the crosswalk fed or an id file (--box-ids). D1 itself stays at its default.
-- Add the same fact, one line, to the Environment / Dates rows of
-  agents/box-report-migration-agent/prompts/kickoff-gbux.md.
-Points 2 (maturity: expected payment-date vs accrual-end difference, rule date_lag) and 3 (Field 2 from ACC
-configuration 187.44, open check against BOX_ACC.T_BOX_ACCT_MOV_S once the ACC jobs run for 07-Dec-2026) stand as
-written. Then rerun check_report_run.py, give me the final gbux-box-select.sql, and tell me which single account
-should run it in IGBOUS (usrespro42263, BOX_ACC or BOX_FE, or say it needs a grant).
+I run SQL Developer through CyberArk: the spool file is written on the remote machine and I cannot copy it to my PC, so check_fixed_width.py cannot run on it. Instead, give me 04-sql/gbux-box-profile.sql: the same SELECT as gbux-box-select.sql (same WITH blocks, same 164-char rec), wrapped so it returns aggregates only - no deal id, no account, no trade-level row:
+1. record count; MIN / MAX LENGTH(rec) (expected 60 records, 164 / 164);
+2. per field of layout.csv (by its positions in rec): count blank (all spaces), count not blank, and count of values NOT in the layout's allowed values where the layout lists them;
+3. for the coded fields (instrument, family, product, product type, direction, asset/liability, report product code, lifecycle status, early termination): count per value.
+No spool, no bind variable prompts (date 07-Dec-2026 in the params block). Rows small enough for one or two
+screenshots. Then write 05-compare/20261207-box-first-result.md from my results instead of the checker's report, and
+note in it that the profile query replaced the spool check (CyberArk, no file transfer) [operator, 2026-12-11].

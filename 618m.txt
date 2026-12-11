@@ -1,5 +1,6 @@
-Pull the latest main of the automation repo first. Then: python3 scripts/stage_target_pr.py
-runs/NY_SCH/tier2-pre/alm-jobs/alm_20261210_1, show me pr-summary.md, and open the PR on cib-boxfin-t2usalmfields
-(projects/cib-boxfin-t2usalmfields.json) from a new branch. Do not merge. Description: 18 GMBX0NY<bk>D10 + flag
-GMBX0NY00D07, group 3015.65, instrument VACIO, from SLB's part of cib-boxfin-t1mdalmfields (book 15); reviewer: the
-BOX job expert.
+Pull the latest main of the automation repo (build_alm_jobs.py now keeps the reference's FileName - the flag gets
+"DUMMY" as Tier 1's GMBOXLB00D07).
+1. New run: python3 scripts/new_run.py --branch NY_SCH --tier tier2 --env pre --area alm-jobs --name alm, with alm-jobs-inputs.json copied from runs/NY_SCH/tier2-pre/alm-jobs/alm_20261210_1/ (same answers, CreatedBy x700072).
+2. python3 scripts/build_alm_jobs.py <new run>. Compare its out/JACD-T2USALMFIELDS-BOXFE-100068124.json with alm_20261210_1's: the only difference must be GMBX0NY00D07's "FileName": "DUMMY". Show me the diff.
+3. Commit the new run to automation by a PR.
+4. python3 scripts/stage_target_pr.py <new run>, then push the new projects/cib-boxfin-t2usalmfields.json to the existing branch of PR #1 on cib-boxfin-t2usalmfields (box-alm-jobs/NY_SCH-20261210) - update PR #1, no new PR, do not merge.

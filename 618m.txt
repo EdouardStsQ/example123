@@ -1,9 +1,4 @@
-Profile results attached (aggregates only). Format OK: 60 records, all 164 chars, invalid 0 on every field.
-Before writing 05-compare/20261207-box-first-result.md, explain these - each from the SELECT and the matrix, fix the SELECT where it is a defect, and say which ones need a person:
-1. Field 15 asset_liability: blank on all 60 records, though matrix row F15 is "confirmed" for IRS. The two records per deal are the asset (179.65) and liability (181.65) notional topics - what should it print, and why is it empty?
-2. Field 16 customer_type: blank on all 60, also "confirmed" in the matrix. Its source, and why empty?
-3. Field 11 cross_currency: 22 blank, 38 not blank (values U and C). Which rule decides it, and why blank on those 11 deals - missing BOX data (which column?) or a gap in the SELECT?
-4. Field 22 maturity: looked identical for all 30 deals in a screen output. Give me one aggregate query (no deal ids): COUNT(DISTINCT MATURITYDATE), MIN, MAX for the 30 IRS deals of 07-Dec-2026 in BOX_FE.T_BOX_DATADEAL_S (FK_BRANCH 20007.4) - real test data or an aggregation bug?
-5. Field 5 family: blank on all 60 (matrix: blank for IRS). Confirm it from gbo-spec/ (cite the section).
-6. GBO reference without comparison: give me the exact command to profile PROD's GBUX261120 (on my PC, in runs/NY_SCH/branch/reports/gbux/local/) restricted to the SWAP records (field 4 = SWAP) - per field: blank / not blank / value counts for fields 5, 11, 15, 16 - with the repo's scripts, counts only. I will run it on my PC and give you the output; it tells us what GBO prints there.
-Then write the first-result report with the findings and re-run check_report_run.py.
+Maturity query result and the GBUX261120 SWAP profile attached.
+Points 1, 2, 5: agreed. Point 3 (cross currency): I think the 11 "mixed" deals are not mixed. BOX adds a USD settlement row with every amount at zero to non-USD IRS legs - GBO has no such row (docs/reference/fe-recon-rules.csv, rule all_zero_row; parallel test 25-Sep-2026, ADR 0030). Check with one aggregate query (no deal ids): for the 30 IRS deals of 07-Dec-2026, per deal whether its USD (159.4) rows are all-zero in the source the
+SELECT uses for currencies - count the deals whose USD rows are all-zero, and of those how many also have 173.4. If that explains the 11, it is a SELECT defect: exclude the all-zero rows before deciding Field 11 (they should print C like GBO). Fix gbux-box-select.sql and gbux-box-profile.sql, and give me the new profile query to rerun.
+Also compare fields 5, 11, 15, 16 with the GBUX261120 SWAP profile (what GBO prints there) in the first-result report.

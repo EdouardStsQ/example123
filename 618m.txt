@@ -1,13 +1,1 @@
-Repo cib-box-aukinbranch (automation): pull the latest main first. Repo cib-boxfin-mdfinancialcheck: read-only.
-Use skill automation/skills/box-check-jobs (read its SKILL.md and docs/reference/csa-log-reports.md first).
-1. python3 scripts/new_run.py --branch NY_SCH --tier tier2 --env pre --area check-jobs --name financialcheck
-2. Copy runs/NY_SCH/tier2-pre/check-jobs/check-jobs-inputs.financialcheck.NY_SCH.json into the run as
-   check-jobs-inputs.json. Set reference.folder_json to cib-boxfin-mdfinancialcheck/projects/
-   cib-boxfin-mdfinancialcheck.json in this session; controlm.CreatedBy x700072; renames.GMBOX0113D02 = GMBX1NY00D04
-   (proposal, to be confirmed by the BOX job expert in the PR); sources.alm_run = runs/NY_SCH/tier2-pre/alm-jobs/
-   alm_20261211_1. Check that sources.fe_run (all_20261021_1) and sources.acc_run (mbj_20261120_1) exist with their
-   out/ folder JSONs. Leave every csa_reports <ask> as it is.
-3. Run python3 scripts/build_check_jobs.py <run>. Exit 4 is expected (CSA questions open). Show me out/report.md:
-   the 5 barriers (depos, IRS, CCS, OTC, CAP) each waiting 18 D06, what was not built, the open questions.
-4. Commit the run to automation by a PR. Do not open any PR on cib-boxfin-nyfinancialcheck yet - I review the report
-   first. Never write to cib-boxfin-mdfinancialcheck.
+OK. Now: python3 scripts/stage_target_pr.py runs/NY_SCH/tier2-pre/check-jobs/financialcheck_20261211_1, show me pr-summary.md, then open the PR on cib-boxfin-nyfinancialcheck (projects/cib-boxfin-nyfinancialcheck.json) from a new branch, base = the repo's default branch. Do not merge. Description: folder JACD-T2USNYFINANCIALCHECK-BOXFE-100068124, 5 financial check barriers for NY (GMBX1/3/4/7/8NY00D04, dummies, each waiting the 18 book D06 of its product, emitting -OK, G010014-, G010012-), copied from SLB's in cib-boxfin-mdfinancialcheck; GMBX1NY00D04 (Tier 1 legacy GMBOX0113D02) to confirm; CFM / FRA / CDS / BRS not built (not run by NY); the CSA log report jobs follow in a second PR once named; reviewer: the BOX job expert.

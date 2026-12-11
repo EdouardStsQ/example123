@@ -1,7 +1,9 @@
-I run SQL Developer through CyberArk: the spool file is written on the remote machine and I cannot copy it to my PC, so check_fixed_width.py cannot run on it. Instead, give me 04-sql/gbux-box-profile.sql: the same SELECT as gbux-box-select.sql (same WITH blocks, same 164-char rec), wrapped so it returns aggregates only - no deal id, no account, no trade-level row:
-1. record count; MIN / MAX LENGTH(rec) (expected 60 records, 164 / 164);
-2. per field of layout.csv (by its positions in rec): count blank (all spaces), count not blank, and count of values NOT in the layout's allowed values where the layout lists them;
-3. for the coded fields (instrument, family, product, product type, direction, asset/liability, report product code, lifecycle status, early termination): count per value.
-No spool, no bind variable prompts (date 07-Dec-2026 in the params block). Rows small enough for one or two
-screenshots. Then write 05-compare/20261207-box-first-result.md from my results instead of the checker's report, and
-note in it that the profile query replaced the spool check (CyberArk, no file transfer) [operator, 2026-12-11].
+Profile results attached (aggregates only). Format OK: 60 records, all 164 chars, invalid 0 on every field.
+Before writing 05-compare/20261207-box-first-result.md, explain these - each from the SELECT and the matrix, fix the SELECT where it is a defect, and say which ones need a person:
+1. Field 15 asset_liability: blank on all 60 records, though matrix row F15 is "confirmed" for IRS. The two records per deal are the asset (179.65) and liability (181.65) notional topics - what should it print, and why is it empty?
+2. Field 16 customer_type: blank on all 60, also "confirmed" in the matrix. Its source, and why empty?
+3. Field 11 cross_currency: 22 blank, 38 not blank (values U and C). Which rule decides it, and why blank on those 11 deals - missing BOX data (which column?) or a gap in the SELECT?
+4. Field 22 maturity: looked identical for all 30 deals in a screen output. Give me one aggregate query (no deal ids): COUNT(DISTINCT MATURITYDATE), MIN, MAX for the 30 IRS deals of 07-Dec-2026 in BOX_FE.T_BOX_DATADEAL_S (FK_BRANCH 20007.4) - real test data or an aggregation bug?
+5. Field 5 family: blank on all 60 (matrix: blank for IRS). Confirm it from gbo-spec/ (cite the section).
+6. GBO reference without comparison: give me the exact command to profile PROD's GBUX261120 (on my PC, in runs/NY_SCH/branch/reports/gbux/local/) restricted to the SWAP records (field 4 = SWAP) - per field: blank / not blank / value counts for fields 5, 11, 15, 16 - with the repo's scripts, counts only. I will run it on my PC and give you the output; it tells us what GBO prints there.
+Then write the first-result report with the findings and re-run check_report_run.py.

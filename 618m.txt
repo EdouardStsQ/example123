@@ -1,16 +1,7 @@
-import collections, sys
-sys.path.insert(0, 'scripts')
-import fixed_width as fw
-
-fs = fw.load_layout('runs/NY_SCH/branch/reports/gbux/layout.csv')
-recs, _ = fw.read_records('runs/NY_SCH/branch/reports/gbux/local/GBUX261120')
-swap = [fw.split(r, fs) for r in recs if fw.value(fw.split(r, fs)[3]) == 'SWAP']
-print(f'SWAP records: {len(swap)} of {len(recs)}')
-for n in (5, 11, 15, 16):
-    vals = collections.Counter(fw.value(s[n - 1]) or '(blank)' for s in swap)
-    print(f'F{n} {fs[n - 1].name}: ' + ', '.join(f'{k}={v}' for k, v in vals.most_common(10)))
-
-
-
-cd "C:\Users\x700072\OneDrive - Santander Office 365\Documentos\cib-box-auki-nbranch\automation"
-python3 C:\gbux\swap_profile.py
+$f = "C:\Users\x700072\OneDrive - Santander Office 365\Documentos\cib-box-auki-nbranch\automation\runs\NY_SCH\branch\reports\gbux\local\GBUX261120"
+$swap = @([System.IO.File]::ReadLines($f) | ForEach-Object { $_.PadRight(164) } | Where-Object { $_.Substring(61,11).Trim() -eq 'SWAP' })
+"SWAP records: $($swap.Count)"
+foreach ($x in @(@('F5 family',72,10), @('F11 cross_currency',113,3), @('F15 asset_liability',125,3), @('F16 customer_type',128,3))) {
+  $g = $swap | ForEach-Object { $v = $_.Substring($x[1],$x[2]).Trim(); if ($v) { $v } else { '(blank)' } } | Group-Object | Sort-Object Count -Descending | Select-Object -First 10
+  "$($x[0]): " + (($g | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ', ')
+}

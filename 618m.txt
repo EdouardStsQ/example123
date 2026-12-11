@@ -1,4 +1,16 @@
-Maturity query result and the GBUX261120 SWAP profile attached.
-Points 1, 2, 5: agreed. Point 3 (cross currency): I think the 11 "mixed" deals are not mixed. BOX adds a USD settlement row with every amount at zero to non-USD IRS legs - GBO has no such row (docs/reference/fe-recon-rules.csv, rule all_zero_row; parallel test 25-Sep-2026, ADR 0030). Check with one aggregate query (no deal ids): for the 30 IRS deals of 07-Dec-2026, per deal whether its USD (159.4) rows are all-zero in the source the
-SELECT uses for currencies - count the deals whose USD rows are all-zero, and of those how many also have 173.4. If that explains the 11, it is a SELECT defect: exclude the all-zero rows before deciding Field 11 (they should print C like GBO). Fix gbux-box-select.sql and gbux-box-profile.sql, and give me the new profile query to rerun.
-Also compare fields 5, 11, 15, 16 with the GBUX261120 SWAP profile (what GBO prints there) in the first-result report.
+import collections, sys
+sys.path.insert(0, 'scripts')
+import fixed_width as fw
+
+fs = fw.load_layout('runs/NY_SCH/branch/reports/gbux/layout.csv')
+recs, _ = fw.read_records('runs/NY_SCH/branch/reports/gbux/local/GBUX261120')
+swap = [fw.split(r, fs) for r in recs if fw.value(fw.split(r, fs)[3]) == 'SWAP']
+print(f'SWAP records: {len(swap)} of {len(recs)}')
+for n in (5, 11, 15, 16):
+    vals = collections.Counter(fw.value(s[n - 1]) or '(blank)' for s in swap)
+    print(f'F{n} {fs[n - 1].name}: ' + ', '.join(f'{k}={v}' for k, v in vals.most_common(10)))
+
+
+
+cd "C:\Users\x700072\OneDrive - Santander Office 365\Documentos\cib-box-auki-nbranch\automation"
+python3 C:\gbux\swap_profile.py

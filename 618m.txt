@@ -1,5 +1,2 @@
-Small follow-up on PR #142 (same PR or next run): decodes.csv line 37 (event_status 186.4 CAN -> C) cites only 96.4 VBO
-as evidence - no cancelled deal was observed. Mark it "INFERRED - 186.4 assumed the same PGT_DOMAINS PK in BOX, not
-observed (no cancelled deal on 07-Dec-2026)" and keep the lifecycle-status rule in the matrix flagged the same way,
-until a cancelled deal confirms it. Also note in the first-result report that 04-sql/gbux-box-performance.md is
-pending until a run with real volume (hard rule 11).
+In PR #143: keep runs/_reference/tier1-prod/unix/delete_jobsBX.ksh as the Tier 1 PROD copy (restore the old one) and put the expert's version, same file name, in a standard source folder, e.g. runs/_reference/standard/unix/delete_jobsBX.ksh, with a README line (BOX expert, 2026-12-14: standard for all new packages; accepts GMBX 12/13-char names, no GMGB).
+Point the packager's default and NY's unix.reference_unix_dir there, regenerate the combined package (it must be identical apart from nothing), and confirm the deployed file in out/unix/ is still named delete_jobsBX.ksh.

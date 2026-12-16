@@ -1,6 +1,7 @@
-DEMO of skill find-box-jobs (read-only, no commit). Follow automation/skills/find-box-jobs/SKILL.md.
-1. Use runs/_reference/tier1-prod/ (run scripts/parse_job_confs.py first only if jobs-inventory.csv is missing or has no "executed" column).
-2. Take SLB's folder repos from docs/reference/branch-registry.csv: fe_controlm_repo, acc_controlm_repo and the prereq_controlm_repos.
-3. python3 scripts/find_jobs.py runs/_reference/tier1-prod/ --side ALL --product ccs --branch SLB --controlm <SLB FE repo> <SLB ACC repo> <prereq repos>
-4. Show me one table in run order: job, side (FE / ACC), book, group, conf file:line, and what each job waits for (inside the list and outside it). Then list what the script says it cannot see.
-Do not change any file and do not commit.
+Run automation/agents/box-fe-jobs-agent/prompts/build-ny-sch-tier2.md as a DEMO:
+- New run with --name demo and --from runs/NY_SCH/tier2-pre/fe-jobs/all_20261021_1. Take every answer from those
+  inputs; ask me only what is still missing.
+- Go through discovery (the Tier 1 SLB FE folder and DML repos listed in build.md Step 0, read-only), build and
+  validate, up to the report.
+- Show me out/report.md (what was built, checks, open questions) and the number of jobs in the folder JSON.
+- Stop there: no PR on the NY FE repo, no commit, no change to open items.

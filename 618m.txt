@@ -1,6 +1,6 @@
-DEMO of skill explain-box-job (read-only, no commit). Follow automation/skills/explain-box-job/SKILL.md.
-1. Use runs/_reference/tier2-pre/ (run scripts/parse_job_confs.py first only if jobs-inventory.csv is missing or stale).
-2. Take NY_SCH's FE and ACC folder repos from docs/reference/branch-registry.csv, plus cib-boxfin-dbboxfe and cib-boxacc-dbboxacc as --dml.
-3. python3 scripts/explain_job.py runs/_reference/tier2-pre/ GMBX0NY01D10 --controlm <FE repo> <ACC repo> --dml <cib-boxfin-dbboxfe> <cib-boxacc-dbboxacc>
-If GMBX0NY01D10 isn't in the inventory, pick one NY FE D07 job instead and tell me which.
-4. Show me the card: one paragraph, then the lines it read with their tags, and what it could not read.
+Thanks, that is correct. For the demo I need an SLB job whose card resolves fully. Using runs/_reference/tier1-prod/
+and the same SLB repos and DML repos:
+1. List up to 5 SLB FE jobs where all three levels resolve: in the Control-M folder (L1), an executed db.conf line (L2), and a group found in cib-boxfin-dbboxfe's DML with its events (L3). Prefer per-book D06 / D07 jobs (financial engine, accruals) over monitors.
+2. Run the full card for the best one.
+3. Then run it again with --target runs/_reference/tier2-pre/ and show NY's look-alike (or "no confident match").
+Do not change any file and do not commit.

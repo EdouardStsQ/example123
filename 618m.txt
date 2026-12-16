@@ -1,2 +1,6 @@
-In PR #143: keep runs/_reference/tier1-prod/unix/delete_jobsBX.ksh as the Tier 1 PROD copy (restore the old one) and put the expert's version, same file name, in a standard source folder, e.g. runs/_reference/standard/unix/delete_jobsBX.ksh, with a README line (BOX expert, 2026-12-14: standard for all new packages; accepts GMBX 12/13-char names, no GMGB).
-Point the packager's default and NY's unix.reference_unix_dir there, regenerate the combined package (it must be identical apart from nothing), and confirm the deployed file in out/unix/ is still named delete_jobsBX.ksh.
+DEMO of skill explain-box-job (read-only, no commit). Follow automation/skills/explain-box-job/SKILL.md.
+1. Use runs/_reference/tier2-pre/ (run scripts/parse_job_confs.py first only if jobs-inventory.csv is missing or stale).
+2. Take NY_SCH's FE and ACC folder repos from docs/reference/branch-registry.csv, plus cib-boxfin-dbboxfe and cib-boxacc-dbboxacc as --dml.
+3. python3 scripts/explain_job.py runs/_reference/tier2-pre/ GMBX0NY01D10 --controlm <FE repo> <ACC repo> --dml <cib-boxfin-dbboxfe> <cib-boxacc-dbboxacc>
+If GMBX0NY01D10 isn't in the inventory, pick one NY FE D07 job instead and tell me which.
+4. Show me the card: one paragraph, then the lines it read with their tags, and what it could not read.

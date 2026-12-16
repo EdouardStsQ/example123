@@ -1,7 +1,19 @@
-Run automation/agents/box-fe-jobs-agent/prompts/build-ny-sch-tier2.md as a DEMO:
-- New run with --name demo and --from runs/NY_SCH/tier2-pre/fe-jobs/all_20261021_1. Take every answer from those
-  inputs; ask me only what is still missing.
-- Go through discovery (the Tier 1 SLB FE folder and DML repos listed in build.md Step 0, read-only), build and
-  validate, up to the report.
-- Show me out/report.md (what was built, checks, open questions) and the number of jobs in the folder JSON.
-- Stop there: no PR on the NY FE repo, no commit, no change to open items.
+-- 1. Preview, read-only: what New York's rows hold today
+SELECT NVL(mic_flow_mode, '(null)') AS mic_flow_mode, COUNT(*) AS n_rows
+  FROM box_acc.t_box_mbj_properties_s
+ WHERE fk_branch = 20007.4
+ GROUP BY mic_flow_mode;
+
+SELECT job_name, NVL(mic_flow_mode, '(null)') AS mic_flow_mode
+  FROM box_acc.t_box_mbj_properties_s
+ WHERE fk_branch = 20007.4
+   AND (mic_flow_mode IS NULL OR mic_flow_mode <> 'File')
+ ORDER BY job_name;
+
+-- 2. Fix: the "rows updated" count must equal the number of rows the second query listed
+UPDATE box_acc.t_box_mbj_properties_s
+   SET mic_flow_mode = 'File'
+ WHERE fk_branch = 20007.4
+   AND (mic_flow_mode IS NULL OR mic_flow_mode <> 'File');
+
+-- 3. If the count matches: COMMIT;   If it doesn't: ROLLBACK; and send me the screenshots

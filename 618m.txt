@@ -1,15 +1,13 @@
--- 2. D08 (MTM Cámara): group with 4 events
-UPDATE box_acc.t_box_mbj_properties_s
-   SET workers_by_events = '{1, 1, 1, 1}'
- WHERE fk_branch = 20007.4
-   AND REGEXP_LIKE(job_name, '^GMBX4NY[0-9]{2}D08$');
--- rows updated must = the number of D08 rows in the preview
-
--- 3. D09 (conta MTM): group with 9 events
-UPDATE box_acc.t_box_mbj_properties_s
-   SET workers_by_events = '{1, 1, 1, 1, 1, 1, 1, 1, 1}'
- WHERE fk_branch = 20007.4
-   AND REGEXP_LIKE(job_name, '^GMBX4NY[0-9]{2}D09$');
--- rows updated must = the number of D09 rows in the preview
-
--- 4. Both counts right: COMMIT;   Otherwise: ROLLBACK; and send me the screenshot
+Second BOX expert finding, 2026-12-17, same table: WORKERS_BY_EVENTS must have one entry per event of the row's
+MBJ group (FK_GROUP). NY's CCS D08 rows had 8 entries for a 4-event group (copied from the D09 profile, ADR 0031);
+the CCS D09 rows had 8 entries for a 9-event group. Fixed in the DB by hand: D08 '{1, 1, 1, 1}', D09
+'{1, 1, 1, 1, 1, 1, 1, 1, 1}'.
+1. scripts/build_acc_jobs.py (full config and delta SQL): for every MBJ row, compare the number of entries in
+   WORKERS_BY_EVENTS with the number of events of the row's FK_GROUP (from cib-boxacc-dbboxacc DML,
+   T_PGT_BR_EVE_EXT_S, newest release wins). Mismatch: write one '1' per event and warn in the report (job, group,
+   copied value, written value). Group events not found in the DML: refuse that row with an <ask> (BOX team: the
+   group's event count), never copy blindly.
+2. Find out why D09 had 8 entries: was Madrid's D09 row already 8 for a 9-event group, or does NY's D09 group differ
+   from Madrid's (gmap)? Report it.
+3. Test (8 copied, group of 4 -> '{1, 1, 1, 1}'; group not in DML -> refused), docs (reference-slb-acc.md,
+   box-data-model.md: the rule), CHANGELOG. Same PR as MIC_FLOW_MODE. No SQL to run.

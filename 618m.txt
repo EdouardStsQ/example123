@@ -1,19 +1,6 @@
--- Per MBJ group of New York: events in the environment vs entries in WORKERS_BY_EVENTS
-WITH g AS (
-  SELECT x.fk_parent                       AS grp,
-         COUNT(DISTINCT x.ordertoexecute)  AS n_events,
-         COUNT(*)                          AS n_member_rows
-    FROM pgt_prc.t_pgt_br_eve_ext_s x
-   GROUP BY x.fk_parent)
-SELECT m.fk_group,
-       g.n_events,
-       g.n_member_rows,
-       REGEXP_COUNT(m.workers_by_events, '[0-9]+') AS n_entries,
-       COUNT(*)                                    AS n_jobs,
-       MIN(m.job_name)                             AS example_job
-  FROM box_acc.t_box_mbj_properties_s m
-  LEFT JOIN g ON g.grp = m.fk_group
- WHERE m.fk_branch = 20007.4
-   AND m.fk_group IS NOT NULL
- GROUP BY m.fk_group, g.n_events, g.n_member_rows, REGEXP_COUNT(m.workers_by_events, '[0-9]+')
- ORDER BY m.fk_group;
+Thanks. One change before I merge #161: in V6, count the group's events as COUNT(DISTINCT ordertoexecute), not
+COUNT(*) - docs/reference/queries/box-jobs-queries.md J-C2 notes that T_PGT_BR_EVE_EXT_S can mix in other
+relationships (duplicate ORDERTOEXECUTE in Tier 1). Also list a group whose COUNT(*) differs from the distinct
+count as "check: mixed relationships" instead of a mismatch.
+FYI: I ran the same check by hand in IGBOUS as BOX_ACC: all 11 NY groups match (OTC D07 and cap D07 have an empty
+WORKERS_BY_EVENTS, allowed), so BOX_ACC can read PGT_PRC.T_PGT_BR_EVE_EXT_S. Add that to the PR description.

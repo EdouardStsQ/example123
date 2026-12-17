@@ -1,30 +1,10 @@
-Two BOX expert findings on NY's MBJ rows (BOX_ACC.T_BOX_MBJ_PROPERTIES_S), 2026-12-16/17. I have already corrected
-the rows in the database by hand; this task is only to fix the generator so it cannot happen again.
-
-FINDING 1 - MIC_FLOW_MODE must be 'File' on EVERY MBJ row, whatever the reference row holds.
-Evidence (IGBOUS, before the fix): NY rows by MIC_FLOW_MODE: File 158, NULL 137 (295 rows). build_acc_jobs.py copies
-the value from the reference row.
-
-FINDING 2 - WORKERS_BY_EVENTS must have one entry per event of the row's MBJ group (FK_GROUP).
-Evidence (before the fix): CCS D08 = 18 rows, group 3555.65 (4 events), value with 8 entries (copied from the D09
-profile, ADR 0031) -> corrected to '{1, 1, 1, 1}'. CCS D09 = 18 rows, group 3375.65 (9 events), 8 entries ->
-corrected to '{1, 1, 1, 1, 1, 1, 1, 1, 1}'.
-
-What to change:
-1. scripts/build_acc_jobs.py - every MBJ row it writes (full config SQL and the delta SQL of
-   mbj.delta_reference_jobs):
-   a. MIC_FLOW_MODE = 'File' always. If the reference value differed, one warning in the report (count, values).
-   b. WORKERS_BY_EVENTS: compare its number of entries with the number of events of the row's FK_GROUP, read from
-      cib-boxacc-dbboxacc DML (T_PGT_BR_EVE_EXT_S, FK_PARENT = group; newest release wins). Mismatch: write one '1'
-      per event, format '{1, 1, 1, 1}', and warn (job, group, copied value, written value). Group events not found
-      in the DML: refuse that row with an <ask> for the BOX team (the group's event count) - never copy blindly.
-2. Find out why the D09 rows had 8 entries: was Madrid's reference D09 row already 8 for a 9-event group, or does
-   NY's D09 group differ from Madrid's (gmap)? Say which in the PR.
-3. Tell me which of NY's MBJ runs (runs/NY_SCH/tier2-pre/acc-jobs/mbj_*) wrote a NULL MIC_FLOW_MODE or a wrong
-   WORKERS_BY_EVENTS, and for which jobs - read their out/sql/config.sql only.
-4. Tests: reference rows with MIC_FLOW_MODE empty and 'On-Line' -> every INSERT writes 'File'; WORKERS_BY_EVENTS
-   with 8 entries for a 4-event group -> '{1, 1, 1, 1}'; group not in the DML -> row refused. All existing tests pass.
-5. Docs: the two rules in docs/reference/job-chains/reference-slb-acc.md and docs/reference/box-data-model.md
-   (replace the open question about 'On-Line' on a batch row), plus a CHANGELOG entry.
-
-Do not generate or run any SQL against a database. Open one PR on cib-box-aukinbranch when done.
+Thanks, good work. Two additions to PR #161 before I merge:
+1. The DML's newest release may be ahead of what an environment has installed (the D09 case: r0.0.41 added the 9th
+   event). Add to verify.sql a read-only check: for every MBJ row of the branch with a group and a non-empty
+   WORKERS_BY_EVENTS, its number of entries = the number of events of that group IN THE ENVIRONMENT (the group
+   events table, owner as in the DML inserts). List mismatches by job; 0 rows = OK. Note it in the report.
+2. reference.event_groups_dml is now required: make sure runs/NY_SCH/tier2-pre/acc-jobs/acc-jobs-inputs.NY_SCH.json
+   and the example template (agents/box-acc-jobs-agent/templates/acc-jobs-inputs.example.json) have it, and say so in
+   the PR.
+Also add to the PR description, as an OPEN item for the BOX team: Madrid's D09 rows may still have 8 entries for a
+group that has had 9 events since r0.0.41 - same failure risk in Tier 1.

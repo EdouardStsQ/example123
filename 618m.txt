@@ -1,11 +1,6 @@
-UPDATE box_acc.t_box_mbj_properties_s
-   SET mic_flow_mode = 'File'
- WHERE fk_branch = 20007.4
-   AND (mic_flow_mode IS NULL OR mic_flow_mode <> 'File');
--- expect: 137 rows updated  ->  COMMIT;   (anything else: ROLLBACK; and send me the screenshot)
-
-SELECT NVL(mic_flow_mode, '(null)') AS mic_flow_mode, COUNT(*) AS n_rows
+-- 1. Preview: New York's CCS D08 / D09 rows, with their group and current value
+SELECT job_name, fk_group, workers_by_events
   FROM box_acc.t_box_mbj_properties_s
  WHERE fk_branch = 20007.4
- GROUP BY mic_flow_mode;
--- expect: File = 295, nothing else
+   AND REGEXP_LIKE(job_name, '^GMBX4NY[0-9]{2}D0[89]$')
+ ORDER BY SUBSTR(job_name, 10), job_name;

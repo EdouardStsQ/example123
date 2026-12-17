@@ -1,10 +1,19 @@
-Thanks, good work. Two additions to PR #161 before I merge:
-1. The DML's newest release may be ahead of what an environment has installed (the D09 case: r0.0.41 added the 9th
-   event). Add to verify.sql a read-only check: for every MBJ row of the branch with a group and a non-empty
-   WORKERS_BY_EVENTS, its number of entries = the number of events of that group IN THE ENVIRONMENT (the group
-   events table, owner as in the DML inserts). List mismatches by job; 0 rows = OK. Note it in the report.
-2. reference.event_groups_dml is now required: make sure runs/NY_SCH/tier2-pre/acc-jobs/acc-jobs-inputs.NY_SCH.json
-   and the example template (agents/box-acc-jobs-agent/templates/acc-jobs-inputs.example.json) have it, and say so in
-   the PR.
-Also add to the PR description, as an OPEN item for the BOX team: Madrid's D09 rows may still have 8 entries for a
-group that has had 9 events since r0.0.41 - same failure risk in Tier 1.
+-- Per MBJ group of New York: events in the environment vs entries in WORKERS_BY_EVENTS
+WITH g AS (
+  SELECT x.fk_parent                       AS grp,
+         COUNT(DISTINCT x.ordertoexecute)  AS n_events,
+         COUNT(*)                          AS n_member_rows
+    FROM pgt_prc.t_pgt_br_eve_ext_s x
+   GROUP BY x.fk_parent)
+SELECT m.fk_group,
+       g.n_events,
+       g.n_member_rows,
+       REGEXP_COUNT(m.workers_by_events, '[0-9]+') AS n_entries,
+       COUNT(*)                                    AS n_jobs,
+       MIN(m.job_name)                             AS example_job
+  FROM box_acc.t_box_mbj_properties_s m
+  LEFT JOIN g ON g.grp = m.fk_group
+ WHERE m.fk_branch = 20007.4
+   AND m.fk_group IS NOT NULL
+ GROUP BY m.fk_group, g.n_events, g.n_member_rows, REGEXP_COUNT(m.workers_by_events, '[0-9]+')
+ ORDER BY m.fk_group;

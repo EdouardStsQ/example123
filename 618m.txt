@@ -1,19 +1,11 @@
--- 1. Preview, read-only: what New York's rows hold today
-SELECT NVL(mic_flow_mode, '(null)') AS mic_flow_mode, COUNT(*) AS n_rows
-  FROM box_acc.t_box_mbj_properties_s
- WHERE fk_branch = 20007.4
- GROUP BY mic_flow_mode;
-
-SELECT job_name, NVL(mic_flow_mode, '(null)') AS mic_flow_mode
-  FROM box_acc.t_box_mbj_properties_s
- WHERE fk_branch = 20007.4
-   AND (mic_flow_mode IS NULL OR mic_flow_mode <> 'File')
- ORDER BY job_name;
-
--- 2. Fix: the "rows updated" count must equal the number of rows the second query listed
 UPDATE box_acc.t_box_mbj_properties_s
    SET mic_flow_mode = 'File'
  WHERE fk_branch = 20007.4
    AND (mic_flow_mode IS NULL OR mic_flow_mode <> 'File');
+-- expect: 137 rows updated  ->  COMMIT;   (anything else: ROLLBACK; and send me the screenshot)
 
--- 3. If the count matches: COMMIT;   If it doesn't: ROLLBACK; and send me the screenshots
+SELECT NVL(mic_flow_mode, '(null)') AS mic_flow_mode, COUNT(*) AS n_rows
+  FROM box_acc.t_box_mbj_properties_s
+ WHERE fk_branch = 20007.4
+ GROUP BY mic_flow_mode;
+-- expect: File = 295, nothing else
